@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseMind GenAI | Intelligent Health Awareness & Preventive Care</title>
+    <meta name="description" content="Generative AI-powered dynamic web application providing reliable health awareness, symptom explanation, preventive care plans, and medical jargon deciphering.">
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- FontAwesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+            <div class="brand-title">PulseMind <span>GenAI</span></div>
+        </div>
+        <div class="nav-actions">
+            <button class="btn-icon" id="key-modal-btn" title="Set Gemini API Key">
+                <i class="fa-solid fa-key"></i> <span id="key-status-text">Gemini API Key</span>
+            </button>
+            <button class="btn-icon" id="theme-toggle-btn" title="Toggle Theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <a href="tel:911" class="btn-icon" style="border-color: #ef4444; color: #ef4444;" title="Emergency Services">
+                <i class="fa-solid fa-phone-flip"></i> Emergency SOS (911)
+            </a>
+        </div>
+    </header>
+
+    <!-- Medical Safety Disclaimer Top Banner -->
+    <div class="disclaimer-banner">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span><strong>Medical Disclaimer:</strong> PulseMind GenAI is an educational health awareness platform, not a certified clinical diagnostic tool. Always consult a licensed healthcare professional for medical advice.</span>
+    </div>
+
+    <!-- Red Flag Emergency Banner (Shown dynamically) -->
+    <div id="emergency-alert" class="emergency-alert-banner">
+        <i class="fa-solid fa-bell-concierge"></i> URGENT: CRITICAL RED-FLAG SYMPTOMS DETECTED. CALL 911 / LOCAL EMERGENCY SERVICES IMMEDIATELY!
+    </div>
+
+    <!-- Main App Layout Container -->
+    <main class="app-container">
+        
+        <!-- Tab Navigation Bar -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="tab-symptoms">
+                <i class="fa-solid fa-stethoscope"></i> Symptom Explainer
+            </button>
+            <button class="tab-btn" data-tab="tab-preventive">
+                <i class="fa-solid fa-shield-halved"></i> Preventive Blueprint
+            </button>
+            <button class="tab-btn" data-tab="tab-decipher">
+                <i class="fa-solid fa-file-medical"></i> Jargon & Lab Decipherer
+            </button>
+            <button class="tab-btn" data-tab="tab-chat">
+                <i class="fa-solid fa-comments-dollar"></i> Voice & AI Chat
+            </button>
+            <button class="tab-btn" data-tab="tab-tracker">
+                <i class="fa-solid fa-chart-line"></i> Health Log
+            </button>
+        </nav>
+
+        <!-- TAB 1: SYMPTOM EXPLAINER & BODY MAP -->
+        <section id="tab-symptoms" class="tab-content active">
+            <div class="grid-2col">
+                <!-- Interactive Body & Form Card -->
+                <div class="glass-card">
+                    <h2 class="card-title"><i class="fa-solid fa-child"></i> Symptom & Anatomical Checker</h2>
+                    <p class="card-subtitle">Click an area on the body map or select a region to begin GenAI evaluation.</p>
+                    
+                    <div class="body-map-container">
+                        <svg class="body-svg" viewBox="0 0 200 380" id="interactive-body-svg">
+                            <!-- Head & Neck -->
+                            <ellipse class="body-part" data-part="Head & Brain" cx="100" cy="40" rx="25" ry="30" />
+                            <!-- Neck -->
+                            <rect class="body-part" data-part="Neck & Throat" x="90" y="70" width="20" height="20" rx="5" />
+                            <!-- Chest & Heart -->
+                            <path class="body-part" data-part="Chest & Respiratory" d="M 65 90 L 135 90 L 140 170 L 60 170 Z" rx="10" />
+                            <!-- Abdomen & Digestive -->
+                            <path class="body-part" data-part="Abdomen & GI Tract" d="M 60 175 L 140 175 L 130 240 L 70 240 Z" />
+                            <!-- Spine & Back -->
+                            <rect class="body-part" data-part="Spine & Lower Back" x="93" y="100" width="14" height="130" rx="7" />
+                            <!-- Arms -->
+                            <rect class="body-part" data-part="Shoulders & Arms" x="35" y="95" width="22" height="110" rx="10" />
+                            <rect class="body-part" data-part="Shoulders & Arms" x="143" y="95" width="22" height="110" rx="10" />
+                            <!-- Legs & Joints -->
+                            <rect class="body-part" data-part="Legs & Lower Joints" x="68" y="245" width="26" height="120" rx="12" />
+                            <rect class="body-part" data-part="Legs & Lower Joints" x="106" y="245" width="26" height="120" rx="12" />
+                        </svg>
+
+                        <div class="body-chips">
+                            <span class="chip active" data-region="General">General / Full Body</span>
+                            <span class="chip" data-region="Head & Brain">Head & Brain</span>
+                            <span class="chip" data-region="Chest & Respiratory">Chest & Lungs</span>
+                            <span class="chip" data-region="Abdomen & GI Tract">Abdomen & GI</span>
+                            <span class="chip" data-region="Legs & Lower Joints">Joints & Limbs</span>
+                            <span class="chip" data-region="Skin & Dermatology">Skin</span>
+                        </div>
+                    </div>
+
+                    <form id="symptom-form" style="margin-top: 1.5rem;">
+                        <div class="form-group">
+                            <label class="form-label" for="symptom-text">Describe Your Symptoms:</label>
+                            <textarea id="symptom-text" rows="3" class="form-control" placeholder="e.g., Mild dull headache around temples for 2 days, feeling fatigued..." required></textarea>
+                        </div>
+                        <div class="grid-2col" style="gap: 1rem; margin-bottom: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="symptom-age">Age Demographic:</label>
+                                <select id="symptom-age" class="form-control">
+                                    <option value="Young Adult (18-35)">Young Adult (18-35)</option>
+                                    <option value="Middle-aged Adult (36-64)" selected>Adult (36-64)</option>
+                                    <option value="Older Adult (65+)">Senior (65+)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="symptom-duration">Symptom Duration:</label>
+                                <select id="symptom-duration" class="form-control">
+                                    <option value="Less than 24 hours">Less than 24 hours</option>
+                                    <option value="1-3 days" selected>1-3 days</option>
+                                    <option value="More than a week">More than a week</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" id="symptom-submit-btn">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Symptoms with AI
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Results Output Card -->
+                <div class="glass-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2 class="card-title"><i class="fa-solid fa-square-poll-vertical"></i> GenAI Analysis & Triage</h2>
+                        <button class="btn-icon" id="print-symptom-report-btn" title="Download Summary" style="display:none;">
+                            <i class="fa-solid fa-download"></i> Save Summary
+                        </button>
+                    </div>
+                    <p class="card-subtitle">AI-generated health breakdown and recommended next steps.</p>
+
+                    <div id="symptom-results-container">
+                        <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                            <i class="fa-solid fa-notes-medical" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                            <p>Submit your symptoms or click a body part to view real-time AI guidance.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PREVENTIVE BLUEPRINT -->
+        <section id="tab-preventive" class="tab-content">
+            <div class="grid-2col">
+                <div class="glass-card">
+                    <h2 class="card-title"><i class="fa-solid fa-clipboard-check"></i> Wellness & Preventive Planner</h2>
+                    <p class="card-subtitle">Generate a custom preventive care blueprint tailored to your lifestyle and age group.</p>
+
+                    <form id="blueprint-form">
+                        <div class="form-group">
+                            <label class="form-label">Demographic Profile:</label>
+                            <div class="grid-2col" style="gap: 0.75rem;">
+                                <select id="blueprint-age" class="form-control">
+                                    <option value="18-29 years">18-29 years</option>
+                                    <option value="30-49 years" selected>30-49 years</option>
+                                    <option value="50-64 years">50-64 years</option>
+                                    <option value="65+ years">65+ years</option>
+                                </select>
+                                <select id="blueprint-sex" class="form-control">
+                                    <option value="Female">Female</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Other / Unspecified">Other / Unspecified</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Current Physical Activity Level:</label>
+                            <select id="blueprint-lifestyle" class="form-control">
+                                <option value="Sedentary (Desk work, low activity)">Sedentary</option>
+                                <option value="Moderately Active (1-3 workouts/week)" selected>Moderately Active</option>
+                                <option value="Highly Active (4+ intense sessions/week)">Highly Active</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Core Focus Areas (Select multiple):</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                                <label><input type="checkbox" name="focus" value="Cardiovascular Health" checked> Cardiovascular</label>
+                                <label><input type="checkbox" name="focus" value="Metabolic & Glucose Control" checked> Metabolic Health</label>
+                                <label><input type="checkbox" name="focus" value="Stress & Sleep Resilience" checked> Stress & Sleep</label>
+                                <label><input type="checkbox" name="focus" value="Immune & Gut Vitality"> Immune & Gut</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="blueprint-submit-btn">
+                            <i class="fa-solid fa-sparkles"></i> Generate Preventive Care Blueprint
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass-card">
+                    <h2 class="card-title"><i class="fa-solid fa-heart-pulse"></i> Your Personalized Care Blueprint</h2>
+                    <p class="card-subtitle">AI-synthesized preventive screening timelines & habit guidance.</p>
+
+                    <div id="blueprint-results-container">
+                        <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                            <i class="fa-solid fa-shield-heart" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                            <p>Fill out your wellness profile to generate a structured preventive action plan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: JARGON & LAB DECIPHERER -->
+        <section id="tab-decipher" class="tab-content">
+            <div class="grid-2col">
+                <div class="glass-card">
+                    <h2 class="card-title"><i class="fa-solid fa-file-waveform"></i> Medical Jargon & Lab Report Decipherer</h2>
+                    <p class="card-subtitle">Paste complex clinical notes, diagnosis terms, or lab values (e.g. "HbA1c 6.8%", "eGFR 55").</p>
+
+                    <form id="jargon-form">
+                        <div class="form-group">
+                            <label class="form-label" for="jargon-input">Clinical Notes or Lab Test Values:</label>
+                            <textarea id="jargon-input" rows="5" class="form-control" placeholder="e.g. Patient presents with idiopathic sinus tachycardia, elevated lipid panel with LDL 160 mg/dL and HbA1c 6.2%..." required></textarea>
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                            <button type="button" class="chip" onclick="document.getElementById('jargon-input').value = 'Lipid Panel: Total Cholesterol 245 mg/dL, Triglycerides 190 mg/dL, HDL 42 mg/dL, LDL 165 mg/dL';">Sample Lab Result</button>
+                            <button type="button" class="chip" onclick="document.getElementById('jargon-input').value = 'Diagnosis: Idiopathic benign paroxysmal positional vertigo (BPPV) causing intermittent gait imbalance.';">Sample Clinical Note</button>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="jargon-submit-btn">
+                            <i class="fa-solid fa-language"></i> Translate to Plain English
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass-card">
+                    <h2 class="card-title"><i class="fa-solid fa-book-medical"></i> Simplified Explanation</h2>
+                    <p class="card-subtitle">Clear, patient-friendly translation with baseline context.</p>
+
+                    <div id="jargon-results-container">
+                        <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                            <i class="fa-solid fa-circle-question" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                            <p>Enter any medical term or lab sheet data to view simple explanations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: VOICE & AI CHAT -->
+        <section id="tab-chat" class="tab-content">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <h2 class="card-title"><i class="fa-solid fa-robot"></i> Multi-Turn AI Health Assistant</h2>
+                    <button class="btn-icon" id="toggle-speech-synthesis-btn" title="Toggle Text-To-Speech">
+                        <i class="fa-solid fa-volume-high"></i> Voice Audio: <span id="tts-status">ON</span>
+                    </button>
+                </div>
+                <p class="card-subtitle">Ask questions about symptoms, nutrition, body functions, or medication safety guidelines.</p>
+
+                <div class="chat-window" id="chat-messages">
+                    <div class="chat-bubble bot">
+                        Hello! I am your <strong>PulseMind GenAI Health Assistant</strong>. How can I assist you with your health questions today? You can type your question or use the microphone button to speak.
+                    </div>
+                </div>
+
+                <div class="chat-input-row">
+                    <button type="button" class="btn-voice" id="mic-btn" title="Click to Speak">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <input type="text" id="chat-input" class="form-control" placeholder="Ask a health question (e.g. 'What causes morning fatigue?')" />
+                    <button type="button" class="btn-primary" id="chat-send-btn" style="width: auto; padding: 0.75rem 1.5rem;">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: HEALTH LOG TRACKER -->
+        <section id="tab-tracker" class="tab-content">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <h2 class="card-title"><i class="fa-solid fa-clipboard-list"></i> Symptom & Wellness History Log</h2>
+                    <button class="btn-icon" id="clear-logs-btn" style="color: #ef4444; border-color: #ef4444;">
+                        <i class="fa-solid fa-trash-can"></i> Clear Logs
+                    </button>
+                </div>
+                <p class="card-subtitle">Local history of evaluated symptoms and wellness sessions.</p>
+
+                <div id="health-log-container">
+                    <!-- Dynamic Log Items -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Gemini API Key Modal -->
+    <div id="key-modal" class="modal-backdrop" style="display:none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="glass-card" style="max-width: 500px; width: 90%; background: var(--bg-card);">
+            <h2 class="card-title"><i class="fa-solid fa-key"></i> Set Gemini API Key</h2>
+            <p class="card-subtitle">Connect your own Google Gemini API key for live real-time GenAI model responses.</p>
+            
+            <div class="form-group">
+                <label class="form-label" for="api-key-input">Gemini API Key:</label>
+                <input type="password" id="api-key-input" class="form-control" placeholder="AIzaSy..." />
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem;">
+                <button type="button" class="btn-icon" id="close-modal-btn">Cancel</button>
+                <button type="button" class="btn-primary" id="save-key-btn" style="width: auto;">Save API Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 <strong>PulseMind GenAI Health Assistant</strong>. Built for health awareness and preventive education.</p>
+        <p style="margin-top: 0.5rem; font-size: 0.775rem; opacity: 0.8;">
+            Sources referenced for systemic triage logic: WHO Health Topic Guidelines & CDC Preventive Health Services.
+            Not intended for pediatric emergency advice or prescription drug dosing.
+        </p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
